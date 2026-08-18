@@ -727,8 +727,11 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_15_125127) do
     t.jsonb "provider_config", default: {}
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+<<<<<<< HEAD
     t.string "secret"
     t.boolean "callback_auth_enforced", default: true, null: false
+=======
+>>>>>>> b9d451a5a ([FIX] Corrigindo problema para salvar checkbox)
     t.index ["phone_number"], name: "index_channel_sms_on_phone_number", unique: true
   end
 
