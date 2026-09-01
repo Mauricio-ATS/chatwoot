@@ -215,6 +215,7 @@ Rails.application.routes.draw do
                 post :auto_translate, on: :collection if ChatwootApp.enterprise?
                 member do
                   post :translate
+                  post :forward
                   post :retry
                 end
               end
