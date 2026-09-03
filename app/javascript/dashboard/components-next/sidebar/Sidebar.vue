@@ -65,6 +65,7 @@ const { t } = useI18n();
 const isACustomBrandedInstance = useMapGetter(
   'globalConfig/isACustomBrandedInstance'
 );
+
 // The trial card takes the changelog's place while an account is trialing.
 const showChangelog = computed(
   () =>
@@ -72,7 +73,20 @@ const showChangelog = computed(
     !isACustomBrandedInstance.value &&
     !isTrialing.value
 );
+
+const internalConversations = useMapGetter(
+  'internalConversations/getInternalConversations'
+);
+
+const internalConversationsUnreadCount = computed(() =>
+  internalConversations.value.reduce(
+    (total, conversation) => total + (conversation.unread_count || 0),
+    0
+  )
+);
+
 const isRTL = useMapGetter('accounts/isRTL');
+
 
 const { width: windowWidth } = useWindowSize();
 const isMobile = computed(() => windowWidth.value < 768);
@@ -277,6 +291,7 @@ onMounted(() => {
   store.dispatch('attributes/get');
   store.dispatch('customViews/get', 'conversation');
   store.dispatch('customViews/get', 'contact');
+  store.dispatch('internalConversations/fetchAll');
 });
 
 watch([accountId, hasConversationUnreadCounts], fetchConversationUnreadCounts, {
@@ -437,6 +452,14 @@ const menuItems = computed(() => {
             ? unattendedUnreadCount.value
             : 0,
           to: accountScopedRoute('conversation_unattended'),
+        },
+        {
+          name: 'Internal Chat',
+          label: t('SIDEBAR.INTERNAL_CHAT'),
+          icon: 'i-lucide-messages-square',
+          to: accountScopedRoute('internal_conversations_index'),
+          activeOn: ['internal_conversations_index', 'internal_conversations_show'],
+          badgeCount: internalConversationsUnreadCount.value,
         },
         {
           name: 'Folders',

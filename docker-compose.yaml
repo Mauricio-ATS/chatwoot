@@ -40,6 +40,7 @@ services:
       - VITE_DEV_SERVER_HOST=vite
       - NODE_ENV=development
       - RAILS_ENV=development
+      - NODE_OPTIONS=--max-old-space-size=6500
     entrypoint: docker/entrypoints/rails.sh
     command: ["bundle", "exec", "rails", "s", "-p", "3000", "-b", "0.0.0.0"]
     networks:
@@ -118,7 +119,7 @@ services:
 volumes:
   postgres:
     external: true
-    name: d72a22c43b7f25916cfc167537d6189b2d034755d56e44f973ea3fa1b55ef713
+    name: chatwoot_postgres
   redis:
   packs:
   node_modules:

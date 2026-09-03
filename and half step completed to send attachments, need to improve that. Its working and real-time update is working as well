@@ -1,0 +1,49 @@
+[33mcommit 1584fb25931de3fa39aea388af36f1e112a22d6c[m
+Author: OtavioAndretta <otavio12257@gmail.com>
+Date:   Thu Sep 3 12:18:39 2026 -0300
+
+    feat: add internal notes and half step completed to send attachments, need to improve that. Its working and real-time update is working as well
+
+ app/controllers/api/v1/accounts/internal_conversations/direct_uploads_controller.rb             |  31 [32m++++++++++++[m
+ app/controllers/api/v1/accounts/internal_conversations_controller.rb                            |  45 [32m+++++++++++++++++[m
+ app/controllers/api/v1/accounts/internal_messages_controller.rb                                 |  44 [32m++++++++++++++++[m
+ app/javascript/dashboard/api/internalConversations.js                                           |  30 [32m+++++++++++[m
+ app/javascript/dashboard/components-next/sidebar/Sidebar.vue                                    |  19 [32m+++++++[m
+ app/javascript/dashboard/helper/actionCable.js                                                  |   8 [32m+++[m
+ app/javascript/dashboard/i18n/locale/en/settings.json                                           |  19 [32m++++++[m[31m-[m
+ app/javascript/dashboard/i18n/locale/pt_BR/settings.json                                        |  15 [32m++++++[m
+ app/javascript/dashboard/routes/dashboard/dashboard.routes.js                                   |   3 [32m+[m[31m-[m
+ app/javascript/dashboard/routes/dashboard/internalConversations/ChatWindow.vue                  | 142 [32m++++++++++++++++++++++++++++++++++++++++++++++++++++[m
+ app/javascript/dashboard/routes/dashboard/internalConversations/ConversationList.vue            | 147 [32m+++++++++++++++++++++++++++++++++++++++++++++++++++++[m
+ app/javascript/dashboard/routes/dashboard/internalConversations/InternalConversationsHome.vue   |  59 [32m++++++++++++++++++++++[m
+ app/javascript/dashboard/routes/dashboard/internalConversations/NewConversationModal.vue        |  98 [32m++++++++++++++++++++++++++++++++++++[m
+ app/javascript/dashboard/routes/dashboard/internalConversations/internalConversations.routes.js |  22 [32m++++++++[m
+ app/javascript/dashboard/store/index.js                                                         |   3 [32m+[m[31m-[m
+ app/javascript/dashboard/store/modules/internalConversations.js                                 | 190 [32m+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++[m
+ app/javascript/dashboard/store/mutation-types.js                                                |   6 [32m+++[m
+ app/listeners/action_cable_listener.rb                                                          |  31 [32m++++++++++++[m
+ app/models/account.rb                                                                           |   3 [32m++[m
+ app/models/internal_conversation.rb                                                             |  82 [32m++++++++++++++++++++++++++++++[m
+ app/models/internal_conversation_participant.rb                                                 |  45 [32m+++++++++++++++++[m
+ app/models/internal_message.rb                                                                  |  47 [32m+++++++++++++++++[m
+ app/models/internal_message_attachment.rb                                                       |  94 [32m++++++++++++++++++++++++++++++++++[m
+ app/models/super_admin.rb                                                                       |   2 [32m+[m[31m-[m
+ app/models/user.rb                                                                              |   5 [32m+[m[31m-[m
+ app/views/api/v1/accounts/internal_conversations/_internal_conversation.json.jbuilder           |  15 [32m++++++[m
+ app/views/api/v1/accounts/internal_conversations/index.json.jbuilder                            |   3 [32m++[m
+ app/views/api/v1/accounts/internal_conversations/show.json.jbuilder                             |   1 [32m+[m
+ app/views/api/v1/accounts/internal_messages/_internal_message.json.jbuilder                     |  13 [32m+++++[m
+ app/views/api/v1/accounts/internal_messages/index.json.jbuilder                                 |   3 [32m++[m
+ app/views/api/v1/accounts/internal_messages/show.json.jbuilder                                  |   1 [32m+[m
+ config/routes.rb                                                                                |  13 [32m+++++[m
+ db/migrate/20260902151214_create_internal_conversations.rb                                      |  15 [32m++++++[m
+ db/migrate/20260902151215_create_internal_conversation_participants.rb                          |  17 [32m+++++++[m
+ db/migrate/20260902151216_create_internal_messages.rb                                           |  17 [32m+++++++[m
+ db/migrate/20260903134903_create_internal_message_attachments.rb                                |  21 [32m++++++++[m
+ db/schema.rb                                                                                    | 231 [32m+++++++++++++++++++++++++++++++++++++++++++++++++++[m[31m---------------------------------[m
+ docker-compose-copia.yaml                                                                       | 177 [32m++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++[m
+ docker-compose.yaml                                                                             |   3 [32m+[m[31m-[m
+ enterprise/app/models/company.rb                                                                |   2 [32m+[m[31m-[m
+ enterprise/app/models/enterprise/audit_log.rb                                                   |  11 [32m++[m[31m--[m
+ lib/events/types.rb                                                                             |   1 [32m+[m
+ 42 files changed, 1631 insertions(+), 103 deletions(-)
