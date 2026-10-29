@@ -2,7 +2,7 @@
   <woot-modal
     modal-type="right-aligned"
     show
-    @close="onClose"
+    :on-close="onClose"
   >
     <div class="forward-message flex flex-col h-full bg-white dark:bg-slate-900">
       <woot-modal-header
@@ -32,7 +32,7 @@
           @scroll="handleScroll"
         >
           <div
-            v-for="contact in contacts"
+            v-for="contact in localContacts"
             :key="contact.id"
             class="flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"
             @click="toggleContactSelection(contact.id)"
@@ -124,7 +124,7 @@
 </template>
 
 <script>
-import { mapGetters } from 'vuex';
+import ContactApi from 'dashboard/api/contacts';
 import { debounce } from '@chatwoot/utils';
 import { useAlert } from 'dashboard/composables';
 import UserAvatarWithName from 'dashboard/components/widgets/UserAvatarWithName.vue';
@@ -150,18 +150,15 @@ export default {
       currentPage: 1,
       isSubmitting: false,
       includeHeader: true,
+      localContacts: [],
+      isFetching: false,
+      hasMorePages: false,
     };
   },
 
   computed: {
-    ...mapGetters({
-      contacts: 'contacts/getContacts',
-      uiFlags: 'contacts/getUIFlags',
-      meta: 'contacts/getMeta',
-    }),
-
     showEmptyState() {
-      return !this.uiFlags?.isFetching && this.contacts.length === 0;
+      return !this.isFetching && this.localContacts.length === 0;
     },
   },
 
@@ -182,23 +179,45 @@ export default {
       }
     },
 
-    fetchContacts(page = 1) {
+    async fetchContacts(page = 1) {
+      if (this.isFetching) return;
+
+      this.isFetching = true;
       this.currentPage = page;
+
       let cleanQuery = this.searchQuery.trim();
       if (cleanQuery.startsWith('+')) {
         cleanQuery = cleanQuery.substring(1);
       }
 
-      const payload = {
-        page: this.currentPage,
-        sortAttr: '-last_activity_at',
-      };
+      try {
+        let response;
 
-      if (cleanQuery) {
-        payload.search = cleanQuery;
-        this.$store.dispatch('contacts/search', payload);
-      } else {
-        this.$store.dispatch('contacts/get', payload);
+        if (cleanQuery) {
+          response = await ContactApi.search(cleanQuery, page);
+        } else {
+          response = await ContactApi.get(
+            this.currentPage,
+            '-last_activity_at'
+          );
+        }
+
+        const data = response.data;
+        const payload = Array.isArray(data.payload) ? data.payload : [];
+        const meta = data.meta || {};
+
+        if (page === 1) {
+          this.localContacts = payload;
+        } else {
+          this.localContacts = [...this.localContacts, ...payload];
+        }
+
+        this.hasMorePages = Boolean(meta.has_more);
+      } catch (error) {
+        console.error('Erro ao carregar contatos:', error);
+        useAlert(this.$t('FORWARD_MESSAGE.ERROR'));
+      } finally {
+        this.isFetching = false;
       }
     },
 
@@ -211,9 +230,8 @@ export default {
       if (!container) return;
 
       const isAtBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 20;
-      const hasMorePages = this.meta?.hasMorePages;
 
-      if (isAtBottom && hasMorePages && !this.uiFlags?.isFetching) {
+      if (isAtBottom && this.hasMorePages && !this.isFetching) {
         this.fetchContacts(this.currentPage + 1);
       }
     },
